@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#0f766e">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="自动记账">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <title>自动记账</title>
+    <link rel="manifest" href="manifest.webmanifest">
+    <link rel="apple-touch-icon" href="assets/icon.svg">
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <header class="app-header">
+      <div>
+        <p class="eyebrow">iOS 快捷指令自动导入</p>
+        <h1>自动记账</h1>
+      </div>
+      <button class="icon-button" id="exportBtn" aria-label="导出账本" title="导出账本">
+        <span aria-hidden="true">⇩</span>
+      </button>
+    </header>
+
+    <main>
+      <section class="summary-grid" aria-label="账本概览">
+        <article class="metric">
+          <span>本月支出</span>
+          <strong id="monthExpense">¥0.00</strong>
+        </article>
+        <article class="metric">
+          <span>今日支出</span>
+          <strong id="todayExpense">¥0.00</strong>
+        </article>
+        <article class="metric">
+          <span>记录数</span>
+          <strong id="recordCount">0</strong>
+        </article>
+      </section>
+
+      <section class="toolbar" aria-label="主要操作">
+        <button id="scanTextBtn" class="primary-action">导入识别文字</button>
+        <button id="addBtn">手动记一笔</button>
+      </section>
+
+      <section class="panel" id="importPanel" hidden>
+        <div class="panel-title">
+          <h2>导入账单文字</h2>
+          <button class="icon-button" id="closeImportBtn" aria-label="关闭导入面板" title="关闭">
+            <span aria-hidden="true">×</span>
+          </button>
+        </div>
+        <textarea id="ocrText" rows="8" placeholder="粘贴微信/支付宝账单截图识别后的文字"></textarea>
+        <div class="split-actions">
+          <button id="parseBtn" class="primary-action">解析并预填</button>
+          <button id="sampleBtn">填入示例</button>
+        </div>
+        <p class="hint">在 iOS 快捷指令中使用“从图像中提取文本”，再打开本应用链接并附带 import 参数即可自动预填。</p>
+      </section>
+
+      <section class="panel">
+        <div class="panel-title">
+          <h2 id="formTitle">新增记录</h2>
+          <button class="icon-button" id="resetBtn" aria-label="清空表单" title="清空">
+            <span aria-hidden="true">↺</span>
+          </button>
+        </div>
+        <form id="entryForm">
+          <input type="hidden" id="entryId">
+          <label>
+            金额
+            <input id="amount" inputmode="decimal" type="number" min="0" step="0.01" placeholder="0.00" required>
+          </label>
+          <label>
+            商户/备注
+            <input id="merchant" type="text" placeholder="例如 星巴克、滴滴出行" required>
+          </label>
+          <div class="form-grid">
+            <label>
+              分类
+              <select id="category">
+                <option>餐饮</option>
+                <option>交通</option>
+                <option>购物</option>
+                <option>住房</option>
+                <option>娱乐</option>
+                <option>医疗</option>
+                <option>教育</option>
+                <option>其他</option>
+              </select>
+            </label>
+            <label>
+              支付方式
+              <select id="paymentMethod">
+                <option>微信</option>
+                <option>支付宝</option>
+                <option>银行卡</option>
+                <option>现金</option>
+                <option>其他</option>
+              </select>
+            </label>
+          </div>
+          <label>
+            时间
+            <input id="spentAt" type="datetime-local" required>
+          </label>
+          <label>
+            原始识别文本
+            <textarea id="rawText" rows="3" placeholder="自动导入时会保留原始文本，便于回查"></textarea>
+          </label>
+          <button class="primary-action" type="submit">保存记录</button>
+        </form>
+      </section>
+
+      <section class="panel">
+        <div class="panel-title">
+          <h2>最近记录</h2>
+          <button class="icon-button danger" id="clearBtn" aria-label="清空账本" title="清空账本">
+            <span aria-hidden="true">⌫</span>
+          </button>
+        </div>
+        <div class="filters">
+          <select id="categoryFilter" aria-label="按分类筛选">
+            <option value="">全部分类</option>
+          </select>
+          <input id="searchBox" type="search" placeholder="搜索商户或备注" aria-label="搜索商户或备注">
+        </div>
+        <div id="entryList" class="entry-list" aria-live="polite"></div>
+      </section>
+    </main>
+
+    <template id="entryTemplate">
+      <article class="entry-card">
+        <div class="entry-main">
+          <span class="category-dot"></span>
+          <div>
+            <h3></h3>
+            <p></p>
+          </div>
+        </div>
+        <div class="entry-side">
+          <strong></strong>
+          <div class="row-actions">
+            <button class="edit-btn" aria-label="编辑记录">编辑</button>
+            <button class="delete-btn" aria-label="删除记录">删除</button>
+          </div>
+        </div>
+      </article>
+    </template>
+
+    <script src="app.js"></script>
+  </body>
+</html>
